@@ -96,7 +96,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)page=0;if(b)go
 function opt(name,val,label){return `<button data-set="${name}" data-val="${val}" class="${String(S.set[name])==val?'pri':''}" aria-pressed="${String(S.set[name])==val}">${label}</button>`}
 function start(){
   const v=visible(),n=v.filter(isNew).length,l=v.length-n,s=S.set;
-  view.innerHTML=`<div class="card"><h2>Üben</h2><div class="row" style="gap:40px"><div><div class="big">${pile()}</div>Wörter zu wiederholen</div><div><div class="big">${n}</div>neue Wörter zu lernen</div></div><p class="mut">${l} gelernte Wörter</p>
+  view.innerHTML=`<div class="card"><h2>Üben</h2><div class="row" style="gap:40px"><div><div class="big">${pile()}</div>Wörter zu wiederholen</div><div><div class="big">${n}</div>neue Wörter zu lernen</div><div><div class="big">${todayCount()}</div>heute richtig</div></div><p class="mut">${l} gelernte Wörter</p>
   <p>Modus</p><div class="row">${opt('mode','mc','Multiple Choice')}${opt('mode','write','Selbst schreiben')}${opt('mode','mix','Gemischt')}</div>
   ${s.mode!='write'?`<p>Richtung bei Multiple Choice</p><div class="row">${opt('dir','ar','Arabisch zu Deutsch')}${opt('dir','de','Deutsch zu Arabisch')}${opt('dir','mix','Gemischt')}</div>`:''}
   ${s.mode!='mc'?`<p><label><input type="checkbox" id="pl" ${s.plural?'checked':''}> Plural darf beim Schreiben fehlen</label></p>`:''}
@@ -136,7 +136,9 @@ function choices(w,dir){
   for(const x of all){if(out.length==4)break;if(!seen.has(txt(x))){seen.add(txt(x));out.push(x)}}
   return shuffle(out)}
 const ROWS='ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى ء'.split(' ');
+const todayCount=()=>S.today&&S.today.d==new Date().toDateString()?Object.keys(S.today.ids).length:0;
 function ask(w,mode,dir,head,next,hide){
+  const proceed=next;next=res=>{if(res===true){const d=new Date().toDateString();if(!S.today||S.today.d!=d)S.today={d,ids:{}};S.today.ids[w.id]=1;save()}proceed(res)};
   let answered=false;
   const bind=()=>{const b=view.querySelector('[data-hide]');if(b)b.onclick=()=>{S.hidden[w.id]=1;save();hide()}};
   const finish=(ok,override)=>{answered=true;const f=$('#fb');
