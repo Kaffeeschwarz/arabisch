@@ -120,8 +120,9 @@ function nextQ(){
   const it=run.q[run.i],w=it.w,first=!it.again;
   const head=`<div class="row sp"><span class="mut">${it.again?'Wiederholung':'Wort '+(run.i+1)+' von '+run.total}</span><span>${hideBtn(w.id)} ${closeBtn}</span></div><progress max="${run.q.length}" value="${run.i}"></progress>`;
   const dir=S.set.dir=='mix'?(Math.random()<.5?'ar':'de'):S.set.dir;
-  ask(w,S.set.mode=='mix'?(Math.random()<.5?'mc':'write'):S.set.mode,dir,head,ok=>{
-    if(first){const p=S.prog[w.id]||{b:2};const b=ok===true?Math.min(p.b+1,GAP.length-1):ok==='near'?Math.max(1,p.b-1):1;S.prog[w.id]={b,d:Date.now()+GAP[b]*DAY};S.pile=S.pile.filter(id=>id!=w.id);if(!ok)S.wrong[w.id]=1;save();nav();
+  const md=S.set.mode=='mix'?(Math.random()<.5?'mc':'write'):S.set.mode;
+  ask(w,md,dir,head,ok=>{
+    if(first){const p=S.prog[w.id]||{b:2};const b=ok===true?Math.min(p.b+1,GAP.length-1):ok==='near'?Math.max(1,p.b-1):1;S.prog[w.id]={b,d:Date.now()+GAP[b]*DAY};S.pile=S.pile.filter(id=>id!=w.id);if(!ok)S.wrong[w.id]=1;else if(ok===true&&md=='write')delete S.wrong[w.id];save();nav();
       if(ok===true)run.good++;else{if(ok==='near')run.near=(run.near||0)+1;run.miss.push(w);run.q.push({w,again:true})}}
     run.i++;nextQ()},()=>{run.q=run.q.filter((x,j)=>j<run.i||x.w.id!=w.id);if(first)run.total--;nextQ()})}
 function done(){const r=run;run=null;onKey=null;
@@ -186,7 +187,7 @@ function learnQ(){
   ask(x.w,!run.wrong||x.n?'write':'mc',Math.random()<.5?'ar':'de',`<div class="row sp"><span class="mut">Dieses Wort: ${x.n} von 3 richtig</span><span>${hideBtn(x.w.id)} ${closeBtn}</span></div><progress max="${max}" value="${got}"></progress>`,
     ok=>{if(ok===true)x.n++;else if(!ok)x.err++;if(run.wrong&&x.n==3&&!x.err){delete S.wrong[x.w.id];save();nav()}learnQ()},()=>{run.l=run.l.filter(y=>y!=x);learnQ()})}
 function wrongTab(){const m=wrongList();
-  view.innerHTML=`<div class="card"><h2>Fehlerwörter</h2><div class="big">${m.length}</div><p class="mut">Ein Wort verschwindet, wenn du es in einer Lernrunde ohne Fehler schaffst.</p>${m.length?`<button class="pri" id="learn">${Math.min(6,m.length)} Fehlerwörter lernen</button>`:''}${m.map(row).join('')}</div>`;
+  view.innerHTML=`<div class="card"><h2>Fehlerwörter</h2><div class="big">${m.length}</div><p class="mut">Ein Wort verschwindet, wenn du es in einer Lernrunde ohne Fehler schaffst oder in einer Session auf Anhieb richtig schreibst.</p>${m.length?`<button class="pri" id="learn">${Math.min(6,m.length)} Fehlerwörter lernen</button>`:''}${m.map(row).join('')}</div>`;
   if($('#learn'))$('#learn').onclick=()=>startLearn(true);rows(()=>{nav();wrongTab()})}
 function addWords(list){const have=new Set(words().map(w=>w.ar.trim()+'|'+w.de.trim()));let n=0;
   for(const [ar,de] of list){if(!ar||!de||have.has(ar+'|'+de))continue;have.add(ar+'|'+de);S.added.push({id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ar,de,neu:true});n++}save();return n}
